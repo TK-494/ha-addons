@@ -1,5 +1,21 @@
 # Changelog — Financials
 
+## 0.26.0 — 2026-11-30
+
+### Nieuw
+- **Ieder een eigen huishoudboekje.** Elke Home Assistant-gebruiker krijgt een eigen database en
+  eigen map met uploads. Andere gebruikers zien jouw gegevens niet, ook niet door een
+  import-nummer te raden. Linksboven staat van wie het huishoudboekje is.
+- Je bestaande gegevens gaan naar de eerste HA-beheerder die de app na deze update opent.
+
+### Beveiliging
+- De app gelooft alleen wie Home Assistant Ingress zegt dat je bent, en alleen als het verzoek echt
+  van Ingress komt. Een andere add-on op het interne netwerk kon de app tot nu toe rechtstreeks
+  aanspreken en alles zien.
+- **Sensoren verwijderd.** Saldi en uitgaven stonden als sensor in Home Assistant, zichtbaar voor
+  iedere HA-gebruiker. De add-on heeft daardoor ook geen toegang tot de Home Assistant-API meer
+  nodig.
+
 ## 0.25.0 — 2026-11-22
 
 ### Nieuw

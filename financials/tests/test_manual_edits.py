@@ -213,16 +213,7 @@ def test_an_update_preserves_everything_the_user_built(client):
 
     # What an update does: re-run schema creation, migrations and seeding
     # against the existing database.
-    from app.database import Base, SessionLocal, apply_migrations, engine
-    from app.services.categorize import seed_defaults
-
-    Base.metadata.create_all(bind=engine)
-    apply_migrations()
-    db = SessionLocal()
-    try:
-        seed_defaults(db)
-    finally:
-        db.close()
+    client.store().initialise()
 
     after = {
         "rules": len(client.get("/api/rules/").json()),
@@ -263,16 +254,7 @@ def test_the_one_off_mark_survives_an_update(client):
     target = pick_expense(client)
     client.patch(f"/api/transactions/{target['id']}/one-off", json={"one_off": True})
 
-    from app.database import Base, SessionLocal, apply_migrations, engine
-    from app.services.categorize import seed_defaults
-
-    Base.metadata.create_all(bind=engine)
-    apply_migrations()
-    db = SessionLocal()
-    try:
-        seed_defaults(db)
-    finally:
-        db.close()
+    client.store().initialise()
 
     assert fetch(client, target["id"])["one_off"] is True
 

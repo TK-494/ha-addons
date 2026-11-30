@@ -253,10 +253,9 @@ def test_an_outlier_month_pulls_the_mean_above_the_median(client):
     import_fixture(client, "rabobank_current.csv")
     account_id = client.get("/api/accounts/").json()[0]["id"]
 
-    from app.database import SessionLocal
     from app.models import Transaction
 
-    db = SessionLocal()
+    db = client.store().session()
     try:
         db.add(Transaction(
             account_id=account_id, import_hash="quiet", booked_on=date(2023, 12, 10),
@@ -292,10 +291,9 @@ def test_money_that_round_trips_is_named_not_buried(client):
     import_fixture(client, "rabobank_current.csv")
     account_id = client.get("/api/accounts/").json()[0]["id"]
 
-    from app.database import SessionLocal
     from app.models import Transaction
 
-    db = SessionLocal()
+    db = client.store().session()
     try:
         db.add(Transaction(
             account_id=account_id, import_hash="out-to-own", booked_on=date(2024, 1, 5),
@@ -350,10 +348,9 @@ def test_a_one_off_leaves_the_monthly_figures_but_stays_in_the_total(client):
     import_fixture(client, "rabobank_current.csv")
     account_id = client.get("/api/accounts/").json()[0]["id"]
 
-    from app.database import SessionLocal
     from app.models import Transaction
 
-    db = SessionLocal()
+    db = client.store().session()
     try:
         db.add(Transaction(
             account_id=account_id, import_hash="motor", booked_on=date(2024, 2, 10),
@@ -380,10 +377,9 @@ def test_a_one_off_keeps_its_category_and_its_place_in_the_pie(client):
     account_id = client.get("/api/accounts/").json()[0]["id"]
     category = client.post("/api/categories/", json={"name": "Grote aankopen"}).json()["id"]
 
-    from app.database import SessionLocal
     from app.models import Transaction
 
-    db = SessionLocal()
+    db = client.store().session()
     try:
         db.add(Transaction(
             account_id=account_id, import_hash="motor2", booked_on=date(2024, 1, 10),

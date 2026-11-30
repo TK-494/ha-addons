@@ -7,10 +7,9 @@ import os
 from pathlib import Path
 
 APP_NAME = "Financials"
-APP_VERSION = "0.18.0"
+APP_VERSION = "0.26.0"
 
 DATA_DIR = Path(os.getenv("DATA_DIR", "/data"))
-UPLOAD_DIR = DATA_DIR / "uploads"
 STATIC_DIR = Path(os.getenv("STATIC_DIR", "/app/static"))
 
 # A bank CSV of 10k rows is roughly 2.5 MB; 25 MB is generous headroom while
@@ -28,4 +27,5 @@ MAX_BULK_IDS = 5_000
 
 
 def ensure_dirs() -> None:
-    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    # Each user's own uploads live under users/<id>/uploads — see users.py.
+    (DATA_DIR / "users").mkdir(parents=True, exist_ok=True)

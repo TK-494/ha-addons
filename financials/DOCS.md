@@ -481,22 +481,23 @@ Let op: een lang ritme is niet hetzelfde als een abonnement. Drie supermarktbezo
 jaren komen ook als *jaarlijks* naar boven. Filter op *alleen vaste lasten* voor uitsluitend echte
 verplichtingen.
 
-## Sensoren in Home Assistant
+## Gebruikers: ieder een eigen huishoudboekje
 
-De add-on zet een paar waarden als sensor in Home Assistant, zonder dat je iets hoeft in te stellen:
+Je logt niet apart in: de app weet via Home Assistant wie je bent. **Elke Home Assistant-gebruiker
+heeft een eigen, gescheiden administratie** — eigen imports, rekeningen, categorieën, regels,
+budgetten en instellingen. Wat jij importeert ziet een andere gebruiker niet, en andersom. Linksboven
+in het menu staat van wie het huishoudboekje is dat je bekijkt.
 
-| Sensor | Wat |
-|---|---|
-| `sensor.financials_saldo_totaal` | Totaal saldo van alle rekeningen |
-| `sensor.financials_saldo_<rekening>` | Saldo per rekening |
-| `sensor.financials_uitgaven_deze_maand` | Uitgaven in de lopende periode |
-| `sensor.financials_inkomsten_deze_maand` | Inkomsten in de lopende periode |
-| `sensor.financials_vaste_lasten` | Herkende vaste lasten per maand |
-| `sensor.financials_ongecategoriseerd` | Aantal transacties zonder categorie |
-
-Je kunt daar dashboardkaarten en automatiseringen op bouwen — bijvoorbeeld een melding als de
-uitgaven deze maand boven een bedrag komen. De waarden worden bijgewerkt na elke import en verder
-elk half uur.
+- **Gegevens van vóór 0.26.0** gaan naar de **eerste Home Assistant-beheerder** die de app na de
+  update opent. Een gewone gebruiker die eerder kijkt, krijgt een lege eigen omgeving en neemt de
+  oude gegevens niet mee. Dit gebeurt één keer; een tweede beheerder krijgt een lege omgeving.
+- De app is alleen bereikbaar via het Home Assistant-paneel. Andere add-ons of apparaten die de
+  container rechtstreeks aanspreken worden geweigerd, ook als ze zich voordoen als een gebruiker.
+- Er worden **geen sensoren** meer in Home Assistant gezet: die waren voor iedere HA-gebruiker
+  zichtbaar. Bestaande `sensor.financials_*`-waarden verdwijnen bij de volgende herstart van Home
+  Assistant.
+- Draai je de app los in Docker (`docker-compose.yml`), dan is er geen Home Assistant om te zeggen
+  wie je bent. Daar geldt één lokale gebruiker; houd de poort van het internet af.
 
 ## Privacymodus
 

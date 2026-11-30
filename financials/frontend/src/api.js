@@ -43,6 +43,7 @@ async function request(path, { method = "GET", body, params, raw = false } = {})
 
 export const api = {
   health: () => request("/health"),
+  me: () => request("/me"),
 
   formats: () => request("/imports/formats"),
   imports: () => request("/imports/"),

@@ -68,6 +68,12 @@ export default function App() {
   // Collapsed to icons gives the transaction table ~170px more, which is the
   // page that needs it most. Remembered, because re-collapsing it on every
   // visit would be its own small annoyance.
+  // Whose data this is: each Home Assistant user has their own.
+  const [me, setMe] = useState(null);
+  useEffect(() => {
+    api.me().then(setMe).catch(() => setMe(null));
+  }, []);
+
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem(STORAGE_KEY) === "1";
@@ -136,7 +142,9 @@ export default function App() {
           {!collapsed && (
             <div className="min-w-0">
               <h1 className="truncate text-lg font-semibold">Financials</h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Huishoudboekje</p>
+              <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                {me ? `Huishoudboekje van ${me.display_name}` : "Huishoudboekje"}
+              </p>
             </div>
           )}
           <div className={`flex gap-1 ${collapsed ? "flex-col" : ""}`}>

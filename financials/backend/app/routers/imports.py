@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import config
-from ..database import get_db
+from ..database import get_db, upload_dir
 from ..models import ImportBatch
 from ..parsers import AUTO, ParseError, format_choices, parse_csv
 from ..security import contained_path
@@ -71,7 +71,7 @@ async def upload(
         raise HTTPException(413, f"Bestand groter dan {config.MAX_UPLOAD_BYTES // 1048576} MB.")
 
     try:
-        stored = importer.store_upload(file.file, file.filename or "upload.csv")
+        stored = importer.store_upload(db, file.file, file.filename or "upload.csv")
     except importer.ImportRejected as exc:
         raise HTTPException(400, str(exc)) from exc
 
@@ -189,7 +189,7 @@ def download(batch_id: int, db: Session = Depends(get_db)):
     # Containment check even though the name is a UUID we generated: the rule
     # is that every filesystem read derived from a request is checked, so a
     # future code path that lets a name in from outside cannot slip past.
-    path = contained_path(config.UPLOAD_DIR, batch.stored_name)
+    path = contained_path(upload_dir(db), batch.stored_name)
     if path is None or not path.is_file():
         raise HTTPException(404, "Bestand niet gevonden op schijf.")
 

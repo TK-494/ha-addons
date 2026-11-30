@@ -21,10 +21,9 @@ def seeded(client):
     """Two accounts with different rhythms, both last seen in an upload of a
     month ago: a current account moving every day, and a savings account
     moving once a month. Both have their last booking 20 days back."""
-    from app.database import SessionLocal
     from app.models import Account, ImportBatch, Transaction
 
-    db = SessionLocal()
+    db = client.store().session()
     try:
         batch = ImportBatch(
             original_filename="x.csv", sha256="0" * 64, format_key="t", format_label="t",
@@ -54,11 +53,10 @@ def seeded(client):
 
 
 def coverage(client, account_id, today=TODAY):
-    from app.database import SessionLocal
     from app.models import Account
     from app.routers.dashboard import _coverage_of
 
-    db = SessionLocal()
+    db = client.store().session()
     try:
         return _coverage_of(db, db.get(Account, account_id), today)
     finally:
@@ -81,10 +79,9 @@ def test_a_monthly_account_twenty_days_behind_is_just_quiet(client, seeded):
 
 def test_a_fresh_upload_makes_an_account_current_even_without_new_bookings(client, seeded):
     """The CSV you uploaded today covers up to today, whatever the last booking was."""
-    from app.database import SessionLocal
     from app.models import ImportBatch
 
-    db = SessionLocal()
+    db = client.store().session()
     try:
         db.query(ImportBatch).update({"uploaded_at": datetime(2026, 9, 19, 9, 0)})
         db.commit()

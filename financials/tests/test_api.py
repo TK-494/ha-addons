@@ -67,7 +67,7 @@ def test_rejects_empty_file(client):
 
 def test_uploaded_file_persists_under_a_generated_name(client):
     import_fixture(client, "rabobank_current.csv")
-    stored = list((client.data_dir / "uploads").iterdir())
+    stored = list((client.upload_dir).iterdir())
     assert len(stored) == 1
     # The client-supplied name never reaches the filesystem.
     assert "rabobank_current" not in stored[0].name
@@ -76,7 +76,7 @@ def test_uploaded_file_persists_under_a_generated_name(client):
 def test_hostile_filename_cannot_escape_the_upload_directory(client):
     upload(client, "rabobank_current.csv", filename="../../evil.csv")
     assert not (client.data_dir.parent / "evil.csv").exists()
-    assert len(list((client.data_dir / "uploads").iterdir())) == 1
+    assert len(list((client.upload_dir).iterdir())) == 1
 
 
 def test_download_returns_the_original_file(client):
@@ -91,7 +91,7 @@ def test_delete_file_only_keeps_transactions(client):
     response = client.request("DELETE", f"/api/imports/{preview['batch_id']}")
     assert response.json()["deleted_transactions"] == 0
     assert client.get("/api/transactions/", params={"page_size": 1}).json()["total"] == 6
-    assert list((client.data_dir / "uploads").iterdir()) == []
+    assert list((client.upload_dir).iterdir()) == []
 
 
 def test_delete_file_with_transactions_is_a_full_undo(client):

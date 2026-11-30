@@ -8,30 +8,22 @@ any CORS configuration would only widen the attack surface.
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import re
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import config
-from .database import Base, SessionLocal, apply_migrations, engine
 from .parsers import ParseError
 from .routers import (
     accounts, budgets, categories, dashboard, imports, salary, settings, splits, tags,
     transactions,
 )
 from .security import contained_path, mask_iban, security_headers_middleware
-from .services import ha
-from .services.categorize import seed_defaults
-
-# Half an hour: frequent enough that a restarted HA regains its sensors
-# quickly, rare enough to be invisible.
-SENSOR_REFRESH_SECONDS = 1800
-
+from . import users
 
 class RedactingFormatter(logging.Formatter):
     """Add-on logs are visible in the HA UI and get attached to diagnostics,
@@ -52,46 +44,14 @@ def _configure_logging() -> None:
 _configure_logging()
 log = logging.getLogger("financials")
 
-Base.metadata.create_all(bind=engine)
-apply_migrations()
 config.ensure_dirs()
-
-async def _sensor_refresh_loop() -> None:
-    """Republish the HA sensors periodically.
-
-    States written through the REST API do not survive a Home Assistant
-    restart, so a slow heartbeat keeps them present without the user having to
-    do anything. Imports push immediately; this only covers the quiet hours.
-    """
-    while True:
-        await asyncio.sleep(SENSOR_REFRESH_SECONDS)
-        db = SessionLocal()
-        try:
-            await asyncio.to_thread(ha.publish, db)
-        except Exception as exc:  # noqa: BLE001 — never let this kill the app
-            log.warning("Sensoren verversen mislukt: %s", exc)
-        finally:
-            db.close()
+users.prepare_legacy()
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    db = SessionLocal()
-    try:
-        seed_defaults(db)
-    finally:
-        db.close()
-    log.info("%s %s gestart", config.APP_NAME, config.APP_VERSION)
-
-    task = None
-    if ha.available():
-        log.info("Home Assistant Supervisor gevonden — sensoren worden gepubliceerd")
-        task = asyncio.create_task(_sensor_refresh_loop())
-
+    log.info("%s %s gestart (gebruikers: %s)", config.APP_NAME, config.APP_VERSION, users.AUTH_MODE)
     yield
-
-    if task is not None:
-        task.cancel()
 
 
 app = FastAPI(
@@ -103,7 +63,26 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Paths under /api that carry no personal data and must answer without a user:
+# the container healthcheck calls /api/health from inside, not via Ingress.
+PUBLIC_API = {"/api/health"}
+
+
+@app.middleware("http")
+async def require_user(request: Request, call_next):
+    """Defence in depth on top of `get_db`: no /api route answers an
+    unidentified caller, including any future route that forgets `get_db`."""
+    if request.url.path.startswith("/api") and request.url.path not in PUBLIC_API:
+        try:
+            request.state.user = users.identify(request)
+        except HTTPException as exc:
+            return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+    return await call_next(request)
+
+
+# Registered last so it wraps everything, refusals from `require_user` included.
 app.middleware("http")(security_headers_middleware)
+
 
 app.include_router(imports.router, prefix="/api")
 app.include_router(accounts.router, prefix="/api")
@@ -136,6 +115,13 @@ def _current_bundle() -> str | None:
         return None
     match = re.search(r'src="[^"]*?(assets/index-[A-Za-z0-9_-]+\.js)"', index.read_text("utf-8"))
     return match.group(1) if match else None
+
+
+@app.get("/api/me")
+def me(request: Request):
+    """Who the app thinks you are, so the page can say so."""
+    user = request.state.user
+    return {"name": user.name, "display_name": user.display_name, "is_admin": user.is_admin}
 
 
 @app.get("/api/health")

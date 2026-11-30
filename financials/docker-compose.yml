@@ -18,6 +18,9 @@ services:
     environment:
       - DATABASE_URL=sqlite:////data/financials.db
       - DATA_DIR=/data
+      # No Home Assistant to say who is asking: one local user, and anyone who
+      # can reach port 8765 is that user. Keep this port off the internet.
+      - AUTH_MODE=single
     security_opt:
       - no-new-privileges:true
 

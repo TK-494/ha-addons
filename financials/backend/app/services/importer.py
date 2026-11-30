@@ -23,14 +23,15 @@ from pathlib import Path
 from typing import BinaryIO, Optional
 
 from sqlalchemy import delete, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from .. import config
+from ..database import upload_dir
 from ..models import Account, ImportBatch, Transaction
 from ..parsers import ParsedAccount, ParseError, ParseResult, decode_csv_bytes, parse_csv
 from ..security import mask_iban
 from . import accounts as account_service
-from . import categorize, ha, recurring, transfers
+from . import categorize, recurring, transfers
 
 log = logging.getLogger("financials.import")
 
@@ -49,7 +50,7 @@ class StoredUpload:
     size_bytes: int
 
 
-def store_upload(fileobj: BinaryIO, original_filename: str) -> StoredUpload:
+def store_upload(db: Session, fileobj: BinaryIO, original_filename: str) -> StoredUpload:
     """Stream an upload to disk under a generated name.
 
     Streaming in chunks rather than `read()` keeps a multi-GB body from being
@@ -63,9 +64,9 @@ def store_upload(fileobj: BinaryIO, original_filename: str) -> StoredUpload:
             f"Alleen {', '.join(sorted(config.ALLOWED_EXTENSIONS))}-bestanden worden geaccepteerd."
         )
 
-    config.ensure_dirs()
+    upload_dir(db).mkdir(parents=True, exist_ok=True)
     stored_name = f"{uuid.uuid4().hex}{suffix}"
-    path = config.UPLOAD_DIR / stored_name
+    path = upload_dir(db) / stored_name
 
     digest = hashlib.sha256()
     size = 0
@@ -95,7 +96,7 @@ def read_stored(batch: ImportBatch) -> str:
         raise ImportRejected(
             "Het oorspronkelijke bestand is verwijderd; upload het opnieuw om te herimporteren."
         )
-    path = config.UPLOAD_DIR / batch.stored_name
+    path = upload_dir(object_session(batch)) / batch.stored_name
     if not path.is_file():
         raise ImportRejected("Het oorspronkelijke bestand is niet meer op schijf gevonden.")
     return decode_csv_bytes(path.read_bytes())
@@ -253,12 +254,6 @@ def commit_import(db: Session, batch: ImportBatch, result: ParseResult) -> Impor
         batch.id, batch.rows_imported, batch.rows_duplicate, batch.rows_failed,
     )
 
-    # Best effort: a Supervisor that is briefly unreachable must not turn a
-    # successful import into a failed request.
-    try:
-        ha.publish(db)
-    except Exception as exc:  # noqa: BLE001
-        log.warning("Sensoren bijwerken na import mislukt: %s", exc)
 
     return batch
 
@@ -346,7 +341,7 @@ def delete_batch(db: Session, batch_id: int, delete_transactions: bool) -> dict:
         db.execute(delete(Transaction).where(Transaction.import_batch_id == batch_id))
 
     if batch.stored_name:
-        (config.UPLOAD_DIR / batch.stored_name).unlink(missing_ok=True)
+        (upload_dir(db) / batch.stored_name).unlink(missing_ok=True)
 
     db.delete(batch)
     db.commit()

@@ -8,22 +8,20 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Optional
 
-from sqlalchemy import create_engine, event, text
+from fastapi import Request
+from sqlalchemy import event, text
 from sqlalchemy.engine import Engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Session
 
+# Where the single shared database lived before user separation. Nothing opens
+# it for requests any more: `users.py` hands it to the first HA administrator
+# and from then on every user has their own file under `/data/users/`.
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:////data/financials.db")
-
-if DATABASE_URL.startswith("sqlite:///"):
-    Path(DATABASE_URL[len("sqlite:///"):]).parent.mkdir(parents=True, exist_ok=True)
-
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False},
-    future=True,
+LEGACY_DB_PATH: Optional[Path] = (
+    Path(DATABASE_URL[len("sqlite:///"):]) if DATABASE_URL.startswith("sqlite:///") else None
 )
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine, future=True)
 
 
 @event.listens_for(Engine, "connect")
@@ -45,12 +43,25 @@ class Base(DeclarativeBase):
     pass
 
 
-def get_db():
-    db = SessionLocal()
+def get_db(request: Request):
+    """A session on the *caller's own* database.
+
+    This is the isolation boundary: every router takes its session from here,
+    and `users.session_for` only ever opens the database belonging to the HA
+    user that Ingress vouches for.
+    """
+    from .users import session_for  # users imports this module
+
+    db = session_for(request)
     try:
         yield db
     finally:
         db.close()
+
+
+def upload_dir(db: Session) -> Path:
+    """The upload directory that belongs with this session's database."""
+    return db.info["upload_dir"]
 
 
 # 1 — initial schema
@@ -64,7 +75,7 @@ def get_db():
 SCHEMA_VERSION = 7
 
 
-def apply_migrations() -> None:
+def apply_migrations(engine: Engine) -> None:
     """Forward-only schema versioning.
 
     `create_all` adds missing tables but never missing columns, so a released
