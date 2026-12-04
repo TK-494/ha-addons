@@ -1320,7 +1320,22 @@ def available(
     committed = int(round(sum(item["amount"] for item in upcoming) * 100))
 
     income_total = fixed_income + variable_income
-    free = income_total - spent - committed
+    # ── money put aside ──────────────────────────────────────────────────────
+    # A transfer to your own savings account is neither income nor spending,
+    # so without this it would still count as spendable: €700 saved at the
+    # start of the period made the figure €700 too generous. Net, so money
+    # taken back out of savings adds to what is left.
+    saved = db.scalar(
+        select(func.coalesce(func.sum(Transaction.amount_cents), 0))
+        .join(Account, Account.id == Transaction.account_id)
+        .where(
+            Account.kind == "savings",
+            Transaction.is_internal.is_(True),
+            Transaction.booked_on >= start, Transaction.booked_on < end,
+        )
+    ) or 0
+
+    free = income_total - spent - committed - saved
 
     days_left = max(0, (end - max(today, start)).days)
     salary = periods.next_salary_estimate(db, config)
@@ -1337,6 +1352,7 @@ def available(
         },
         "spent": spent / 100,
         "committed": committed / 100,
+        "saved": saved / 100,
         "upcoming": upcoming[:12],
         "available": free / 100,
         "days_left": days_left,

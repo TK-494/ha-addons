@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 APP_NAME = "Financials"
-APP_VERSION = "0.28.1"
+APP_VERSION = "0.29.0"
 
 DATA_DIR = Path(os.getenv("DATA_DIR", "/data"))
 STATIC_DIR = Path(os.getenv("STATIC_DIR", "/app/static"))

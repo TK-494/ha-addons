@@ -90,7 +90,10 @@ export default function AvailablePanel({ data }) {
         <div className="mt-2 space-y-1 text-xs text-slate-600 dark:text-slate-300">
           <p>
             {money(income.total)} binnengekomen − {money(data.spent)} uitgegeven −{" "}
-            {money(data.committed)} nog te incasseren = <strong>{money(data.available)}</strong>
+            {money(data.committed)} nog te incasseren
+            {data.saved > 0 && <> − {money(data.saved)} naar sparen</>}
+            {data.saved < 0 && <> + {money(-data.saved)} uit sparen</>}
+            {" "}= <strong>{money(data.available)}</strong>
           </p>
           {data.upcoming.length > 0 ? (
             <>

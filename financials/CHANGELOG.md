@@ -1,5 +1,13 @@
 # Changelog — Financials
 
+## 0.29.0 — 2026-12-04
+
+### Opgelost
+- **Geld naar je spaarrekening telt niet meer als te besteden.** Een overboeking naar je eigen
+  spaarrekening was geen uitgave, dus het bedrag bleef in *Nog te besteden* staan. Nu gaat wat je
+  deze periode spaart eraf, en komt wat je uit sparen haalt erbij. Onder *Hoe is dit berekend?*
+  staat de regel „naar sparen".
+
 ## 0.28.1 — 2026-12-04
 
 ### Nieuw

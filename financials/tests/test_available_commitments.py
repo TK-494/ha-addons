@@ -100,3 +100,42 @@ def test_a_renewed_mandate_continues_the_same_stream(client):
     streams = [i for i in items if i["label"] == "Verzekeraar"]
     assert len(streams) == 1
     assert streams[0]["key"] == f"creditor:{CREDITOR.lower()}"
+
+
+def _savings_flow(client, saved_cents):
+    """Salary in, then `saved_cents` moved checking → savings (negative: back out)."""
+    from app.models import Account, Transaction
+
+    start, _ = _period(client)
+    db = client.store().session()
+    try:
+        pay = Account(key="pay", iban="NL00TEST0000000101", display_name="Betaal", kind="checking")
+        sav = Account(key="sav", iban="NL00TEST0000000102", display_name="Spaar", kind="savings")
+        db.add_all([pay, sav])
+        db.flush()
+        rows = [
+            (pay, 200000, False, ""),
+            (pay, -saved_cents, True, sav.iban),
+            (sav, saved_cents, True, pay.iban),
+        ]
+        for account, amount, internal, counter in rows:
+            db.add(Transaction(
+                account_id=account.id, booked_on=start, amount_cents=amount, description="x",
+                counter_iban=counter, is_internal=internal, import_hash=f"h-sav-{next(_seq)}",
+            ))
+        db.commit()
+    finally:
+        db.close()
+    return _available(client)
+
+
+def test_money_moved_to_savings_is_not_spendable(client):
+    data = _savings_flow(client, 70000)
+    assert data["saved"] == 700.0
+    assert data["available"] == 2000.0 - 700.0 - data["committed"]
+
+
+def test_money_taken_from_savings_adds_to_what_is_left(client):
+    data = _savings_flow(client, -30000)
+    assert data["saved"] == -300.0
+    assert data["available"] == 2000.0 + 300.0 - data["committed"]
