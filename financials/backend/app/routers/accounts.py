@@ -72,6 +72,10 @@ def _serialise(db: Session, account: Account) -> dict:
         "include_in_networth": account.include_in_networth,
         "archived": account.archived,
         "balance": (balance or 0) / 100,
+        # "bank": the bank's own running balance. "calculated": summed from the
+        # transactions we have (a card export carries no balance), so it is
+        # only as complete as the imported history.
+        "balance_source": "bank" if latest is not None else "calculated",
         "transaction_count": stats[0],
         "first_transaction": stats[1].isoformat() if stats[1] else None,
         "last_transaction": stats[2].isoformat() if stats[2] else None,

@@ -1,5 +1,13 @@
 # Changelog — Financials
 
+## 0.30.0 — 2026-12-04
+
+### Nieuw
+- **Saldo nu op het overzicht.** Een blok met het actuele saldo van elke rekening, het totaal van je
+  betaalrekeningen en het totaal van alles. Per rekening staat tot wanneer de gegevens lopen. Bij
+  de creditcard staat „berekend": die export bevat geen banksaldo, dus het bedrag is opgeteld uit de
+  geïmporteerde transacties.
+
 ## 0.29.1 — 2026-12-04
 
 ### Opgelost

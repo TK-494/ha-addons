@@ -7,6 +7,7 @@ import {
 import { api } from "../api.js";
 import { Alert, Empty, PageHeader, Spinner } from "../components/Bits.jsx";
 import AvailablePanel from "../components/AvailablePanel.jsx";
+import BalancesPanel from "../components/BalancesPanel.jsx";
 import CategoryDonut from "../components/CategoryDonut.jsx";
 import PeriodPicker from "../components/PeriodPicker.jsx";
 import { axisMoney, maskAccount, money } from "../format.js";
@@ -87,6 +88,8 @@ export default function Overview() {
       {error && <Alert kind="error" onDismiss={() => setError(null)}>{error}</Alert>}
 
       {available && <AvailablePanel data={available} />}
+
+      <BalancesPanel accounts={accounts} />
 
       <section className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi label="Inkomsten" value={summary.income} delta={summary.delta_income} good="up" periodsBefore={compareLabel}>
