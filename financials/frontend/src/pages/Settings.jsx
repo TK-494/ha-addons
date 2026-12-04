@@ -69,6 +69,45 @@ export default function Settings() {
       {error && <Alert kind="error" onDismiss={() => setError(null)}>{error}</Alert>}
       {notice && <Alert kind="success" onDismiss={() => setNotice(null)}>{notice}</Alert>}
 
+      {accounts.some((a) => a.kind === "credit_card") && (
+        <section className="card mb-4 max-w-2xl">
+          <h3 className="mb-1 font-semibold">Creditcards</h3>
+          <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">
+            De bestedingslimiet staat niet in de export van de bank. Vul hem hier in, dan toont het
+            overzicht hoeveel je nog kunt besteden op de kaart. Leeg of 0 haalt de limiet weg.
+          </p>
+          {accounts.filter((a) => a.kind === "credit_card").map((card) => (
+            <div key={card.id} className="mb-2 flex flex-wrap items-center gap-3">
+              <label className="label mb-0 w-48 truncate" htmlFor={`limit-${card.id}`}>
+                {maskAccount(card.label)}
+              </label>
+              <input
+                id={`limit-${card.id}`}
+                className="input w-36"
+                type="number"
+                min="0"
+                step="50"
+                placeholder="bijv. 1000"
+                defaultValue={card.credit_limit ?? ""}
+                onBlur={(e) => {
+                  const value = e.target.value === "" ? 0 : Number(e.target.value);
+                  if (value === (card.credit_limit ?? 0)) return;
+                  api.updateAccount(card.id, { credit_limit: value })
+                    .then(() => api.accounts().then(setAccounts))
+                    .then(() => setNotice(value ? `Limiet ${money(value)} opgeslagen.` : "Limiet verwijderd."))
+                    .catch((err) => setError(err.message));
+                }}
+              />
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                {card.credit_limit
+                  ? `nog ${money(card.available_credit)} beschikbaar`
+                  : "geen limiet ingesteld"}
+              </span>
+            </div>
+          ))}
+        </section>
+      )}
+
       <section className="card mb-4 max-w-2xl">
         <h3 className="mb-1 font-semibold">Maandgrens</h3>
         <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">

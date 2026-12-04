@@ -39,9 +39,19 @@ export default function BalancesPanel({ accounts }) {
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {KIND_LABELS[a.kind] || a.kind}
               {a.last_transaction && ` · t/m ${shortDate(a.last_transaction)}`}
-              {a.balance_source === "calculated" && " · berekend, geen banksaldo"}
+              {a.kind === "credit_card" && " · nog te betalen"}
+              {a.kind !== "credit_card" && a.balance_source === "calculated" && " · berekend, geen banksaldo"}
               {!a.include_in_networth && " · telt niet mee"}
             </p>
+            {a.kind === "credit_card" && (
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {a.credit_limit ? (
+                  <>Nog <span className="font-medium tabular-nums text-slate-700 dark:text-slate-200">{money(a.available_credit)}</span> beschikbaar van {money(a.credit_limit)}</>
+                ) : (
+                  <Link className="underline" to="/instellingen">Stel de limiet in</Link>
+                )}
+              </p>
+            )}
           </li>
         ))}
       </ul>

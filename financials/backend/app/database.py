@@ -72,7 +72,9 @@ def upload_dir(db: Session) -> Path:
 # 4 — period_overrides: a new table only.
 # 5 — rules gain provenance: origin, seed_batch, source_transaction_id, note.
 # 6 — transaction_splits table + categories.variable_income column.
-SCHEMA_VERSION = 7
+# 7 — transactions.one_off column.
+# 8 — accounts.credit_limit_cents: a card's spending limit, set by hand.
+SCHEMA_VERSION = 8
 
 
 def apply_migrations(engine: Engine) -> None:
@@ -122,6 +124,9 @@ def apply_migrations(engine: Engine) -> None:
             _add_column_if_missing(
                 conn, "transactions", "one_off", "BOOLEAN NOT NULL DEFAULT 0"
             )
+
+        if current < 8:
+            _add_column_if_missing(conn, "accounts", "credit_limit_cents", "INTEGER")
 
         conn.execute(text("UPDATE schema_version SET version = :v"), {"v": SCHEMA_VERSION})
 

@@ -1,5 +1,17 @@
 # Changelog — Financials
 
+## 0.31.0 — 2026-12-04
+
+### Nieuw
+- **Limiet per creditcard** op **Instellingen**. Het overzicht toont dan hoeveel je nog kunt
+  besteden op de kaart („Nog € 963,57 beschikbaar van € 1.000").
+
+### Opgelost
+- **Creditcard telt als schuld.** Onder *Saldo nu* stond de creditcard als positief bedrag. Nu
+  staat er wat je nog moet betalen, als negatief bedrag, en dat gaat van je totaal af. Omdat de
+  export geen saldo bevat, telt de app de aankopen sinds de laatste afschrijving die die
+  afschrijving nog niet dekte.
+
 ## 0.30.0 — 2026-12-04
 
 ### Nieuw

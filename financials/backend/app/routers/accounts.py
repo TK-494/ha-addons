@@ -25,6 +25,8 @@ class AccountUpdate(BaseModel):
     kind: str | None = None
     include_in_networth: bool | None = None
     archived: bool | None = None
+    # Euros; 0 clears it.
+    credit_limit: float | None = Field(None, ge=0, le=1_000_000)
 
     def validated_kind(self) -> str | None:
         if self.kind is not None and self.kind not in ACCOUNT_KINDS:
@@ -51,6 +53,8 @@ def _serialise(db: Session, account: Account) -> dict:
     ).first()
     if latest is not None:
         balance = latest.balance_after_cents
+    elif account.kind == "credit_card":
+        balance = _card_owed(db, account)
     else:
         balance = db.scalar(
             select(func.coalesce(func.sum(Transaction.amount_cents), 0))
@@ -76,6 +80,12 @@ def _serialise(db: Session, account: Account) -> dict:
         # transactions we have (a card export carries no balance), so it is
         # only as complete as the imported history.
         "balance_source": "bank" if latest is not None else "calculated",
+        "credit_limit": account.credit_limit_cents / 100 if account.credit_limit_cents else None,
+        # What can still be spent on a card: the limit minus what is owed.
+        "available_credit": (
+            (account.credit_limit_cents + (balance or 0)) / 100
+            if account.credit_limit_cents else None
+        ),
         "transaction_count": stats[0],
         "first_transaction": stats[1].isoformat() if stats[1] else None,
         "last_transaction": stats[2].isoformat() if stats[2] else None,
@@ -147,6 +157,8 @@ def update_account(account_id: int, payload: AccountUpdate, db: Session = Depend
         account.include_in_networth = payload.include_in_networth
     if payload.archived is not None:
         account.archived = payload.archived
+    if payload.credit_limit is not None:
+        account.credit_limit_cents = round(payload.credit_limit * 100) or None
 
     db.commit()
     return _serialise(db, account)
@@ -174,3 +186,46 @@ def rematch(db: Session = Depends(get_db)):
         "legs_pending": stats.legs_pending,
         "settlements_matched": stats.settlements_matched,
     }
+
+
+def _card_owed(db: Session, account: Account) -> int:
+    """What is still owed on a card, as a negative number.
+
+    A card export carries no balance, and summing everything does not work: the
+    first settlements in the history paid for purchases made before it starts,
+    so the sum comes out positive. Instead, find the purchases the latest
+    settlement paid for: a run of whole days, ending on or before the
+    collection, that adds up to exactly the settled amount. Everything booked
+    after that run is still to be collected. Without a match, fall back to
+    everything after the settlement itself.
+    """
+    rows = db.execute(
+        select(Transaction.booked_on, Transaction.amount_cents, Transaction.is_internal)
+        .where(Transaction.account_id == account.id)
+        .order_by(Transaction.booked_on)
+    ).all()
+    settlements = [(d, amt) for d, amt, internal in rows if internal and amt > 0]
+    purchases = [(d, amt) for d, amt, internal in rows if not internal]
+    if not settlements:
+        return sum(amt for _, amt in purchases)
+
+    settled_on, settled = settlements[-1]
+    days: dict = {}
+    for d, amt in purchases:
+        if d <= settled_on:
+            days[d] = days.get(d, 0) + amt
+    ordered = sorted(days)
+    # prefix[i] = sum of the first i days; a run (s, e] sums to prefix[e] - prefix[s].
+    prefix = [0]
+    for d in ordered:
+        prefix.append(prefix[-1] + days[d])
+    seen_at: dict[int, int] = {}
+    cutoff = None
+    for e in range(len(prefix)):
+        # Latest run end wins, so walk forward and keep overwriting.
+        if prefix[e] + settled in seen_at and e > 0:
+            cutoff = ordered[e - 1]
+        seen_at.setdefault(prefix[e], e)
+    if cutoff is None:
+        cutoff = settled_on
+    return sum(amt for d, amt in purchases if d > cutoff)

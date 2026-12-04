@@ -57,6 +57,8 @@ class Account(Base):
     kind_auto: Mapped[bool] = mapped_column(Boolean, default=True)
     include_in_networth: Mapped[bool] = mapped_column(Boolean, default=True)
     archived: Mapped[bool] = mapped_column(Boolean, default=False)
+    # A card's spending limit, set by hand: the export does not carry it.
+    credit_limit_cents: Mapped[Optional[int]] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     transactions: Mapped[list["Transaction"]] = relationship(back_populates="account")
