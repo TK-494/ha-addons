@@ -120,7 +120,7 @@ export default function Accounts() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {accounts.map((account) => (
-            <article key={account.id} className="card">
+            <article key={account.id} className={account.archived ? "card opacity-60" : "card"}>
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="truncate font-semibold">{maskAccount(account.label)}</h3>
@@ -181,6 +181,19 @@ export default function Accounts() {
                 />
                 Meetellen in totaalvermogen
               </label>
+              <label className="mt-1 flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={account.archived}
+                  onChange={(e) => patch(account.id, { archived: e.target.checked })}
+                />
+                Niet meer in gebruik (archiveren)
+              </label>
+              {account.archived && (
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  Telt niet mee in totalen en geeft geen melding meer als er niets nieuws binnenkomt.
+                </p>
+              )}
             </article>
           ))}
         </div>

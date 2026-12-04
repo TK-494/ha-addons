@@ -19,7 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from . import config
 from .parsers import ParseError
 from .routers import (
-    accounts, budgets, categories, dashboard, imports, salary, settings, splits, tags,
+    accounts, budgets, categories, dashboard, export, imports, salary, settings, splits, tags,
     transactions,
 )
 from .security import contained_path, mask_iban, security_headers_middleware
@@ -94,6 +94,7 @@ app.include_router(budgets.router, prefix="/api")
 app.include_router(tags.router, prefix="/api")
 app.include_router(splits.router, prefix="/api")
 app.include_router(salary.router, prefix="/api")
+app.include_router(export.router, prefix="/api")
 
 
 @app.exception_handler(ParseError)
@@ -121,7 +122,13 @@ def _current_bundle() -> str | None:
 def me(request: Request):
     """Who the app thinks you are, so the page can say so."""
     user = request.state.user
-    return {"name": user.name, "display_name": user.display_name, "is_admin": user.is_admin}
+    return {
+        "name": user.name,
+        "display_name": user.display_name,
+        "is_admin": user.is_admin,
+        # The installed add-on version, shown next to the app name.
+        "version": config.APP_VERSION,
+    }
 
 
 @app.get("/api/health")

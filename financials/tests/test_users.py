@@ -111,7 +111,7 @@ def test_health_answers_without_a_user(client):
 
 def test_me_reports_the_ingress_user(client):
     data = client.get("/api/me", headers=as_user("alice", name="alice")).json()
-    assert data == {"name": "alice", "display_name": "Alice", "is_admin": True}
+    assert {k: data[k] for k in ("name", "display_name", "is_admin")} == {"name": "alice", "display_name": "Alice", "is_admin": True}
     assert client.get("/api/me", headers=as_user("bob", admin=False)).json()["is_admin"] is False
 
 
@@ -158,3 +158,21 @@ def test_existing_data_is_never_claimed_twice(client):
                 client.data_dir / "financials.db")
     assert _ledger(client, as_user("dave"))["transactions"] == 0
     assert (client.data_dir / "financials.db").exists(), "left alone, not handed out again"
+
+
+def test_me_reports_the_installed_version(client):
+    from app import config
+
+    data = client.get("/api/me", headers=as_user("alice", name="alice")).json()
+    assert data["version"] == config.APP_VERSION
+
+
+def test_app_version_matches_the_addon_manifest():
+    """The number on screen must be the one HA installed."""
+    import re
+    from pathlib import Path
+
+    from app import config
+
+    manifest = (Path(__file__).resolve().parents[1] / "config.yaml").read_text("utf-8")
+    assert re.search(r'^version:\s*"([^"]+)"', manifest, re.M).group(1) == config.APP_VERSION

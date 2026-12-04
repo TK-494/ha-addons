@@ -55,7 +55,16 @@ export default function Settings() {
 
   return (
     <>
-      <PageHeader title="Instellingen" />
+      <PageHeader title="Instellingen">
+        <a
+          className="btn-ghost"
+          href={api.exportAllUrl()}
+          download
+          title="Database, alle tabellen als CSV, de berekende cijfers en je originele bankbestanden in één zip"
+        >
+          Alle gegevens exporteren
+        </a>
+      </PageHeader>
 
       {error && <Alert kind="error" onDismiss={() => setError(null)}>{error}</Alert>}
       {notice && <Alert kind="success" onDismiss={() => setNotice(null)}>{notice}</Alert>}

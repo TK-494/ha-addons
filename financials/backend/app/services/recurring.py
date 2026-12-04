@@ -210,7 +210,11 @@ def _detect_uncached(
     groups: dict[str, RecurringGroup] = {}
     for tx in db.scalars(stmt).yield_per(1000):
         if tx.creditor_id:
+            # Per mandate, so two policies with one insurer stay two streams;
+            # `_merge_sequential_mandates` folds a renewed mandate back in.
             key = f"creditor:{tx.creditor_id.lower()}"
+            if tx.mandate_ref:
+                key += f":{tx.mandate_ref.lower()}"
             label = tx.counter_name or tx.description or tx.creditor_id
         else:
             name = normalise_name(tx.counter_name or tx.description)
@@ -232,7 +236,44 @@ def _detect_uncached(
         if tx.category is not None and group.category_name is None:
             group.category_name = tx.category.name
 
-    return [g for g in groups.values() if _qualifies(g)]
+    return [g for g in _merge_sequential_mandates(groups.values()) if _qualifies(g)]
+
+
+def _merge_sequential_mandates(groups: Iterable[RecurringGroup]) -> list[RecurringGroup]:
+    """One creditor, several mandates: separate streams only while they run
+    side by side (two policies with one insurer). A mandate that replaces an
+    earlier one (a renewed contract) starts after the old one stopped, and is
+    the same stream continuing, so it is merged back. Otherwise the new one
+    would need three months to qualify while the old one still looked active.
+    """
+    out: list[RecurringGroup] = []
+    by_creditor: dict[str, list[RecurringGroup]] = {}
+    for group in groups:
+        if group.creditor_id and group.key.count(":") >= 2:
+            by_creditor.setdefault(group.creditor_id.lower(), []).append(group)
+        else:
+            out.append(group)
+
+    for creditor, parts in by_creditor.items():
+        parts.sort(key=lambda g: g.first_seen)
+        chains: list[RecurringGroup] = []
+        for part in parts:
+            # Join the chain this mandate continues: one that ended before it began.
+            target = next((c for c in chains if c.last_seen < part.first_seen), None)
+            if target is None:
+                chains.append(part)
+                continue
+            target.occurrences += part.occurrences
+            target.months |= part.months
+            target.amounts.extend(part.amounts)
+            target.dates.extend(part.dates)
+            target.transaction_ids.extend(part.transaction_ids)
+            target.label = part.label  # the newest name wins
+            target.category_name = target.category_name or part.category_name
+        if len(chains) == 1:
+            chains[0].key = f"creditor:{creditor}"
+        out.extend(chains)
+    return out
 
 
 def _qualifies(group: RecurringGroup) -> bool:

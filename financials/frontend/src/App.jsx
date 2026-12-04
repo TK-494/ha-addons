@@ -141,7 +141,14 @@ export default function App() {
         <div className={`mb-6 flex items-center gap-2 ${collapsed ? "justify-center" : "justify-between px-2"}`}>
           {!collapsed && (
             <div className="min-w-0">
-              <h1 className="truncate text-lg font-semibold">Financials</h1>
+              <h1 className="truncate text-lg font-semibold">
+                Financials
+                {me?.version && (
+                  <span className="ml-2 text-xs font-normal text-slate-400 dark:text-slate-500" title="Geïnstalleerde versie">
+                    v{me.version}
+                  </span>
+                )}
+              </h1>
               <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                 {me ? `Huishoudboekje van ${me.display_name}` : "Huishoudboekje"}
               </p>

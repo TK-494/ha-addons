@@ -62,6 +62,7 @@ export const api = {
   deleteImport: (id, deleteTransactions) =>
     request(`/imports/${id}`, { method: "DELETE", params: { delete_transactions: deleteTransactions } }),
   downloadUrl: (id) => `${API_BASE}/imports/${id}/download`,
+  exportAllUrl: () => `${API_BASE}/export`,
 
   summary: (params) => request("/dashboard/summary", { params }),
   cashflow: (params) => request("/dashboard/cashflow", { params }),

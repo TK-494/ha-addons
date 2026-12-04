@@ -1,5 +1,35 @@
 # Changelog — Financials
 
+## 0.28.1 — 2026-12-04
+
+### Nieuw
+- Het versienummer staat linksboven naast **Financials**, zodat je ziet welke versie er draait.
+
+## 0.28.0 — 2026-12-04
+
+### Opgelost
+- **Nog te besteden was te rooskleurig bij wekelijkse vaste lasten.** Een wekelijkse of
+  tweewekelijkse incasso werd maar één keer meegeteld, en helemaal niet meer zodra hij deze maand
+  al een keer was afgeschreven. Nu telt elke keer die nog komt tot het einde van de periode mee.
+- **Meerdere incasso's van dezelfde partij werden één post.** Twee polissen bij één verzekeraar
+  telden als één vaste last; was de ene al afgeschreven, dan leek de andere dat ook. Nu telt elke
+  machtiging apart. Een vernieuwde machtiging (oude stopt, nieuwe begint) blijft één post.
+- De volledige export beschermt tekstvelden nu ook tegen formules in Excel.
+
+## 0.27.0 — 2026-12-04
+
+### Nieuw
+- **Alle gegevens exporteren** (knop op **Instellingen**). Eén zip met je database, elke tabel als
+  CSV, de cijfers zoals de app ze berekent (o.a. *Nog te besteden* voor de laatste 6 periodes) en je
+  originele bankbestanden. Handig als back-up, of om de berekeningen na te laten rekenen.
+
+## 0.26.1 — 2026-12-04
+
+### Nieuw
+- **Rekening archiveren.** Op **Rekeningen** kun je een rekening die je niet meer gebruikt op
+  *Niet meer in gebruik* zetten. Die telt dan niet meer mee in totalen en geeft geen melding
+  „Nog niet bijgewerkt" meer.
+
 ## 0.26.0 — 2026-11-30
 
 ### Nieuw

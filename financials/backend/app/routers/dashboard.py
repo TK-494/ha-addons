@@ -1145,6 +1145,9 @@ def uncategorised(db: Session = Depends(get_db), limit: int = Query(25, ge=1, le
 
 STALE_MIN_DAYS = 10
 STALE_GAP_FACTOR = 3
+# Below this rhythm a commitment can fall more than once in one period
+# (weekly, fortnightly); from here on it is once per period at most.
+SHORT_CADENCE_DAYS = 25
 
 
 def _coverage_of(db: Session, account: Account, today: date) -> dict:
@@ -1283,29 +1286,36 @@ def available(
     ) or 0)
 
     # ── recurring commitments still to come in this period ──────────────────
-    # Only genuine commitments, which means a direct-debit mandate. Recurring
-    # detection also finds the supermarket and the takeaway — those repeat, but
-    # nobody is going to collect them, and counting them as money already spoken
-    # for makes the free figure look far worse than it is.
+    # Only genuine commitments (`is_committed`: a direct-debit mandate, or an
+    # amount so stable it is a subscription). Recurring detection also finds
+    # the supermarket and the takeaway — those repeat, but nobody is going to
+    # collect them, and counting them as money already spoken for makes the
+    # free figure look far worse than it is.
     groups = [g for g in recurring.detect(db, config) if g.is_active and g.is_committed]
     upcoming = []
     for group in groups:
-        if any(start <= value < end for value in group.dates):
-            continue  # already collected this period
         cadence = max(round(group.cadence_days or 30.0), 1)
+        if cadence >= SHORT_CADENCE_DAYS and any(start <= value < end for value in group.dates):
+            # Monthly or slower: once per period. Without this a debit on the
+            # 1st with a 30-day rhythm would be expected again on the 31st.
+            continue
         expected = group.last_seen + timedelta(days=cadence)
         # Roll forward rather than clamp: a date before the period start means
         # the cadence has lapped, not that it is due today.
         while expected < start:
             expected += timedelta(days=cadence)
-        if expected >= end:
-            continue
-        upcoming.append({
-            "label": group.label,
-            "amount": abs(group.typical_amount_cents) / 100,
-            "expected": expected.isoformat(),
-            "category": group.category_name,
-        })
+        # Every occurrence left in the period: a weekly debit already taken
+        # once this month still has three to go.
+        while expected < end:
+            upcoming.append({
+                "label": group.label,
+                "amount": abs(group.typical_amount_cents) / 100,
+                "expected": expected.isoformat(),
+                "category": group.category_name,
+            })
+            if cadence >= SHORT_CADENCE_DAYS:
+                break
+            expected += timedelta(days=cadence)
     upcoming.sort(key=lambda item: item["expected"])
     committed = int(round(sum(item["amount"] for item in upcoming) * 100))
 

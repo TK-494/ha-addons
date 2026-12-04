@@ -103,3 +103,15 @@ def test_the_panel_reports_only_the_stale_ones(client, seeded):
     # 2026, so what matters is the *relative* judgement, not the exact count.
     assert "Spaar" not in labels or "Betaal" in labels, \
         "a quiet account must never be flagged while a busy one is not"
+
+
+def test_an_archived_account_never_raises_the_warning(client, seeded):
+    """An account no longer in use gets no new data; archiving it must silence it."""
+    before = {c["label"] for c in client.get("/api/dashboard/available").json()["stale_accounts"]}
+    assert "Betaal" in before
+
+    r = client.patch(f"/api/accounts/{seeded['current']}", json={"archived": True})
+    assert r.status_code == 200, r.text
+
+    after = {c["label"] for c in client.get("/api/dashboard/available").json()["stale_accounts"]}
+    assert "Betaal" not in after
