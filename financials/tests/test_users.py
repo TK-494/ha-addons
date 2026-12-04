@@ -176,3 +176,12 @@ def test_app_version_matches_the_addon_manifest():
 
     manifest = (Path(__file__).resolve().parents[1] / "config.yaml").read_text("utf-8")
     assert re.search(r'^version:\s*"([^"]+)"', manifest, re.M).group(1) == config.APP_VERSION
+
+
+def test_addon_is_backed_up_cold():
+    """SQLite in WAL mode: a hot copy can leave the -wal file out of step."""
+    import re
+    from pathlib import Path
+
+    manifest = (Path(__file__).resolve().parents[1] / "config.yaml").read_text("utf-8")
+    assert re.search(r"^backup:\s*cold\s*$", manifest, re.M)

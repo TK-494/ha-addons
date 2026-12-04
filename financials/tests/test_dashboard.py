@@ -238,6 +238,21 @@ def test_manually_added_account_is_excluded_from_networth_by_default(client):
 
 # ─── fixed versus variable ──────────────────────────────────────────────────
 
+def months_ago(n: int, day: int) -> str:
+    """A date `n` whole months back, so fixtures stay inside the "active"
+    window (100 days before the real today) instead of ageing out of it."""
+    from datetime import date
+
+    today = date.today()
+    year, month = divmod(today.year * 12 + today.month - 1 - n, 12)
+    return f"{year:04d}-{month + 1:02d}-{day:02d}"
+
+
+def _last_month() -> dict:
+    year, month = map(int, months_ago(1, 1).split("-")[:2])
+    return {"year": year, "month": month}
+
+
 def mandated_rows(client, months, amount="-100,00", creditor="NL00ZZZ111111111111"):
     header = (
         '"IBAN/BBAN","Munt","Volgnr","Datum","Bedrag","Saldo na trn",'
@@ -259,8 +274,8 @@ def mandated_rows(client, months, amount="-100,00", creditor="NL00ZZZ11111111111
 
 
 def test_a_mandated_payment_counts_as_fixed(client):
-    mandated_rows(client, ["2026-05-05", "2026-06-05", "2026-07-05", "2026-08-05"])
-    result = client.get("/api/dashboard/cost-structure", params={"year": 2026, "month": 8}).json()
+    mandated_rows(client, [months_ago(n, 5) for n in (4, 3, 2, 1)])
+    result = client.get("/api/dashboard/cost-structure", params=_last_month()).json()
     assert any(item["label"].startswith("Verhuurder") and item["mandated"] for item in result["items"])
     assert result["period_fixed"] == 100.0
 
@@ -301,8 +316,8 @@ def test_fixed_and_variable_add_up_to_the_total_spend(client):
 
 
 def test_share_and_leftover_are_reported(client):
-    mandated_rows(client, ["2026-05-05", "2026-06-05", "2026-07-05", "2026-08-05"])
-    result = client.get("/api/dashboard/cost-structure", params={"year": 2026, "month": 8}).json()
+    mandated_rows(client, [months_ago(n, 5) for n in (4, 3, 2, 1)])
+    result = client.get("/api/dashboard/cost-structure", params=_last_month()).json()
     assert result["share_fixed"] == 100.0
     assert result["left_after_fixed"] == -100.0
 
@@ -316,12 +331,12 @@ def two_streams(client):
         '"Tegenrekening IBAN/BBAN","Naam tegenpartij","Code","Incassant ID","Omschrijving-1"'
     )
     rows = [header]
-    for index, day in enumerate(["2026-05-10", "2026-06-10", "2026-07-10", "2026-08-01"], start=700):
+    for index, day in enumerate([months_ago(4, 10), months_ago(3, 10), months_ago(2, 10), months_ago(1, 1)], start=700):
         rows.append(
             f'"NL00TEST0000000001","EUR","{index}","{day}","-9,99","900,00",'
             f'"NL00TEST0000000060","Maandstream BV","ei","NL00ZZZ222222222222","Abonnement"'
         )
-    for index, day in enumerate(["2026-02-15", "2026-05-15", "2026-08-01"], start=800):
+    for index, day in enumerate([months_ago(7, 15), months_ago(4, 15), months_ago(1, 1)], start=800):
         rows.append(
             f'"NL00TEST0000000001","EUR","{index}","{day}","-60,00","900,00",'
             f'"NL00TEST0000000061","Kwartaalpolis NV","ei","NL00ZZZ333333333333","Premie"'

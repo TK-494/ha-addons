@@ -1,5 +1,5 @@
 name: Financials
-version: "0.29.0"
+version: "0.29.1"
 slug: financials
 description: Huishoudboekje — importeer CSV-exports van Rabobank, Rabobank creditcard en ASN Bank en houd inkomsten, uitgaven en overboekingen tussen je eigen rekeningen uit elkaar.
 url: https://github.com/TK-494/ha-addons/tree/main/financials
@@ -17,3 +17,6 @@ panel_title: Financials
 # live there, so Home Assistant backups cover everything in one go.
 options: {}
 schema: {}
+# Stop the add-on while HA backs it up: SQLite runs in WAL mode, and a copy
+# taken while it writes can leave the -wal file out of step with the database.
+backup: cold

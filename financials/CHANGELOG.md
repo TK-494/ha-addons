@@ -1,5 +1,11 @@
 # Changelog — Financials
 
+## 0.29.1 — 2026-12-04
+
+### Opgelost
+- **Betrouwbare back-ups.** Home Assistant zet de app nu even stil tijdens een back-up, zodat de
+  database in één consistente staat wordt gekopieerd.
+
 ## 0.29.0 — 2026-12-04
 
 ### Opgelost
