@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Pillenteller</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><h1>Pillenteller</h1><p id="first" aria-live="polite"></p><p id="status" role="status">Laden…</p></header>
+<main id="list"></main>
+<section id="foot"><div class="b"><button id="add" type="button">Medicijn toevoegen</button><button id="undo" type="button" hidden>Verwijderen ongedaan maken</button><button id="ioopen" type="button" aria-expanded="false" aria-controls="io">Importeren of exporteren</button></div>
+<div id="io" hidden>
+<div><h2>Exporteren</h2><p class="s">Bewaart je hele lijst als bestand.</p></div>
+<div class="b"><a class="btn" id="exp" href="api/export" download>Bestand downloaden</a><button id="copy" type="button">Kopieer als tekst</button></div>
+<div><h2>Importeren</h2><p class="s">Kies een exportbestand, of plak de gekopieerde tekst.</p></div>
+<div><label for="file">Bestand</label><input id="file" type="file" accept=".json,application/json,text/plain"></div>
+<div><label for="paste">Of plak hier de tekst</label><textarea id="paste" spellcheck="false"></textarea></div>
+<div class="b"><button id="check" type="button">Bekijk wat erin staat</button></div>
+<div id="ioprev" hidden><p id="iotext" role="status"></p><div class="b" id="iogo"><button id="merge" type="button"></button><button id="replace" type="button"></button></div></div>
+</div>
+<p class="s">De app telt vanaf de teldatum zelf af, alsof je elke inname neemt. Tel opnieuw als je iets overslaat of bijkrijgt. Neem het opbouwschema over van je arts of apotheek; hun etiket gaat voor. Je lijst staat in Home Assistant, apart per gebruiker, en gaat mee in de back-ups.</p></section>
+<section id="need"><h2>Hoeveel heb ik nodig vanaf vandaag?</h2><div><label for="goal">Aantal dagen</label><input id="goal" inputmode="numeric" autocomplete="off"></div><ul id="needout"></ul></section>
+<script src="app.js"></script>
+</body></html>

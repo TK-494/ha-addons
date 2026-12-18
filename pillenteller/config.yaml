@@ -1,0 +1,19 @@
+name: Pillenteller
+version: "0.1.0"
+slug: pillenteller
+description: Houd bij hoeveel dagen je medicijnen meegaan, wanneer je moet starten en wanneer je ze inneemt.
+url: https://github.com/TK-494/ha-addons/tree/main/pillenteller
+arch:
+  - aarch64
+  - amd64
+init: false
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8000
+panel_icon: mdi:pill
+panel_title: Pillenteller
+# Every HA user may open it: each one only ever gets their own list, see app/server.py.
+panel_admin: false
+options: {}
+schema: {}
