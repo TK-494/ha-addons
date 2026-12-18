@@ -1,5 +1,5 @@
 name: Financials
-version: "0.31.0"
+version: "0.32.0"
 slug: financials
 description: Huishoudboekje — importeer CSV-exports van Rabobank, Rabobank creditcard en ASN Bank en houd inkomsten, uitgaven en overboekingen tussen je eigen rekeningen uit elkaar.
 url: https://github.com/TK-494/ha-addons/tree/main/financials
@@ -13,6 +13,9 @@ ingress: true
 ingress_port: 8000
 panel_icon: mdi:finance
 panel_title: Financials
+# Show the panel to every HA user, not just admins (the default). Safe because
+# each user only ever gets their own database — see backend/app/users.py.
+panel_admin: false
 # Only /data is written: the SQLite database and the uploaded CSV files both
 # live there, so Home Assistant backups cover everything in one go.
 options: {}

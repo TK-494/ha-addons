@@ -488,6 +488,8 @@ heeft een eigen, gescheiden administratie** — eigen imports, rekeningen, categ
 budgetten en instellingen. Wat jij importeert ziet een andere gebruiker niet, en andersom. Linksboven
 in het menu staat van wie het huishoudboekje is dat je bekijkt.
 
+- **Iedereen ziet de app in de zijbalk**, ook wie geen beheerder is. Wie hem niet gebruikt, kan het
+  paneel in de eigen zijbalk verbergen.
 - **Gegevens van vóór 0.26.0** gaan naar de **eerste Home Assistant-beheerder** die de app na de
   update opent. Een gewone gebruiker die eerder kijkt, krijgt een lege eigen omgeving en neemt de
   oude gegevens niet mee. Dit gebeurt één keer; een tweede beheerder krijgt een lege omgeving.

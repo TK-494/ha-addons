@@ -1,5 +1,12 @@
 # Changelog — Financials
 
+## 0.32.0 — 2026-12-18
+
+### Nieuw
+- **Ook voor gebruikers die geen beheerder zijn.** Financials staat nu bij elke Home
+  Assistant-gebruiker in de zijbalk. Iedereen houdt een eigen, gescheiden administratie; een nieuwe
+  gebruiker begint leeg.
+
 ## 0.31.0 — 2026-12-04
 
 ### Nieuw
