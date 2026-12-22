@@ -3,10 +3,10 @@
 <title>Pillenteller</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css"></head><body>
-<header><h1>Pillenteller</h1><p id="first" aria-live="polite"></p><p id="status" role="status">Laden…</p></header>
-<main id="list"></main>
-<section id="foot"><div class="b"><button id="add" type="button">Medicijn toevoegen</button><button id="sort" type="button" hidden>Volgorde wijzigen</button><button id="undo" type="button" hidden>Verwijderen ongedaan maken</button><button id="ioopen" type="button" aria-expanded="false" aria-controls="io">Importeren of exporteren</button></div>
-<div id="io" hidden>
+<p id="status" role="status">Laden…</p><p id="live" class="vh" aria-live="polite"></p>
+<main id="view"></main>
+<section id="menu" hidden>
+<header><button type="button" class="ib" id="b-back2" data-a="back" aria-label="Terug naar de lijst"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"></path></svg></button><h1>Meer</h1></header>
 <div><h2>Exporteren</h2><p class="s">Bewaart je hele lijst als bestand.</p></div>
 <div class="b"><a class="btn" id="exp" href="api/export" download>Bestand downloaden</a><button id="copy" type="button">Kopieer als tekst</button></div>
 <div><h2>Importeren</h2><p class="s">Kies een exportbestand, of plak de gekopieerde tekst.</p></div>
@@ -14,8 +14,12 @@
 <div><label for="paste">Of plak hier de tekst</label><textarea id="paste" spellcheck="false"></textarea></div>
 <div class="b"><button id="check" type="button">Bekijk wat erin staat</button></div>
 <div id="ioprev" hidden><p id="iotext" role="status"></p><div class="b" id="iogo"><button id="merge" type="button"></button><button id="replace" type="button"></button></div></div>
-</div>
-<p class="s">De app telt vanaf de teldatum zelf af, alsof je elke inname neemt. Tel opnieuw als je iets overslaat of bijkrijgt. Neem het opbouwschema over van je arts of apotheek; hun etiket gaat voor. Je lijst staat in Home Assistant, apart per gebruiker, en gaat mee in de back-ups.</p></section>
-<section id="need"><h2>Hoeveel heb ik nodig vanaf vandaag?</h2><div><label for="goal">Aantal dagen</label><input id="goal" inputmode="numeric" autocomplete="off"></div><ul id="needout"></ul></section>
+<div><h2>Goed om te weten</h2>
+<p class="s">De app telt vanaf de teldatum zelf af, alsof je elke inname neemt.</p>
+<p class="s">Tel opnieuw als je iets overslaat of bijkrijgt.</p>
+<p class="s">Neem het opbouwschema over van je arts of apotheek; hun etiket gaat voor.</p>
+<p class="s">Je lijst staat in Home Assistant, apart per gebruiker, en gaat mee in de back-ups.</p>
+<p class="s">Elke stip is een dag, tot 28 dagen. Roze betekent: binnen een week op, of de startdatum is voorbij.</p></div>
+</section>
 <script src="app.js"></script>
 </body></html>
