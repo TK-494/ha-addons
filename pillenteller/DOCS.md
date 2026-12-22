@@ -13,6 +13,11 @@ zijn, en wanneer je het inneemt. Opbouwschema's tellen mee.
 
 Twee keer hetzelfde importeren geeft geen dubbele medicijnen, zolang je ze niet hebt aangepast.
 
+## Volgorde
+
+Kies **Volgorde wijzigen** en schuif medicijnen met de pijlen omhoog of omlaag. De volgorde wordt
+meteen bewaard en gaat mee in een export.
+
 ## Goed om te weten
 
 - Elke Home Assistant-gebruiker heeft een eigen lijst. Die staat in Home Assistant en gaat mee in

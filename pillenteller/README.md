@@ -32,5 +32,5 @@ tests/            pytest, real HTTP requests, invented data only
 ## Verified vs. not verified
 
 31 pytest cases (counted) plus a browser run of import, export, conflict and reload against the
-real server. Not verified: the Docker build (no Docker here), Ingress itself, and file download in
-the HA companion apps.
+real server. The build and Ingress work on Home Assistant (0.1.0, 2026-12-18). Not verified: file
+download in the HA companion apps.

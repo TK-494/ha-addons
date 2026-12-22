@@ -61,7 +61,7 @@ const often=x=>{const n=num(x.num),t=nf(n);return x.unit==='day'?t+' keer per da
 let seq=0;
 const fresh=o=>({name:'',stock:'',per:'1',num:'1',unit:'day',start:iso(today()),mode:'last',end:'',times:'',meal:'',mealmin:'',sleepmin:'',build:false,bstart:iso(today()),steps:[],...o,id:'m'+ ++seq});
 const FIELDS=['name','stock','per','num','unit','start','bstart','mode','end','times','meal','mealmin','sleepmin'],SF=['days','per','num','unit'];
-let meds=[],goal='21',removed=null;
+let meds=[],goal='21',removed=null,sorting=false;
 const title=(m,i)=>m.name.trim()||'Medicijn '+(i+1);
 const state=()=>({meds:meds.map(m=>({...Object.fromEntries(FIELDS.map(f=>[f,m[f]])),build:m.build,steps:m.steps.map(x=>({...x}))})),goal});
 // Opslaan op de server. rev voorkomt dat twee apparaten elkaars lijst ongemerkt overschrijven.
@@ -108,7 +108,8 @@ const stepHtml=(id,i,n)=>`<fieldset class="step full" data-i="${i}"><legend>Opbo
 <div class="w"><label for="${id}-num">Hoe vaak?</label>${often2(id,'data-s',' stap '+(i+1))}</div>
 ${n>1?`<div class="full"><button type="button" class="delstep" aria-label="Opbouwstap ${i+1} verwijderen">Stap verwijderen</button></div>`:''}</fieldset>`;
 function build(){
-  $('list').innerHTML=meds.map(({id,build,steps,mode,open,times,meal})=>`<article data-id="${id}"><details${open?' open':''}><summary><span class="who"><span class="nm"></span><span class="sub s"></span><span class="when"></span></span><span class="out"><span class="days"></span><span class="until"></span></span></summary><div class="in"><p class="rest full" aria-live="polite"></p>
+  if(meds.length<2)sorting=false;
+  $('list').innerHTML=meds.map(({id,build,steps,mode,open,times,meal},i)=>`<article data-id="${id}"><details${open&&!sorting?' open':''}><summary><span class="who"><span class="nm"></span><span class="sub s"></span><span class="when"></span></span><span class="out"><span class="days"></span><span class="until"></span></span></summary><div class="in"><p class="rest full" aria-live="polite"></p>
 <div class="w"><label for="${id}-name">Naam</label><input id="${id}-name" data-f="name" autocomplete="off"></div>
 <div class="w"><label for="${id}-mode">Wat wil je weten?</label><select id="${id}-mode" data-f="mode"><option value="last">Hoe lang kom ik ermee uit?</option><option value="start">Wanneer moet ik starten?</option></select></div>
 <div><label for="${id}-stock">Aantal pillen</label><input id="${id}-stock" data-f="stock" inputmode="decimal" autocomplete="off"></div>
@@ -125,7 +126,9 @@ ${meal==='voor'||meal==='na'?`<div><label for="${id}-mealmin">Minuten ${meal} et
 ${times.split(',').includes('slapen')?`<div><label for="${id}-sleepmin">Minuten voor slapen</label><input id="${id}-sleepmin" data-f="sleepmin" inputmode="numeric" autocomplete="off"></div>`:''}
 <p class="warn s full"></p>
 <div class="full"><button type="button" class="del">Verwijderen</button></div>
-</div></details></article>`).join('');
+</div></details>${sorting?`<div class="move"><button type="button" data-move="-1"${i?'':' disabled'}>↑</button><button type="button" data-move="1"${i<meds.length-1?'':' disabled'}>↓</button></div>`:''}</article>`).join('');
+  $('list').classList.toggle('sorting',sorting);
+  $('sort').hidden=meds.length<2;$('sort').textContent=sorting?'Klaar met ordenen':'Volgorde wijzigen';
   for(const m of meds){
     for(const f of FIELDS){const e=$(m.id+'-'+f);if(e)e.value=m[f]}
     if(m.build)m.steps.forEach((x,i)=>SF.forEach(f=>$(m.id+'-s'+i+'-'+f).value=x[f]));
@@ -137,6 +140,7 @@ function draw(){
   meds.forEach((m,i)=>{
     const r=rs[i],a=document.querySelector(`[data-id="${m.id}"]`),t=(c,x)=>a.querySelector(c).textContent=x;
     a.querySelector('.del').setAttribute('aria-label',title(m,i)+' verwijderen');
+    a.querySelectorAll('[data-move]').forEach(b=>b.setAttribute('aria-label',title(m,i)+(b.dataset.move<0?' omhoog':' omlaag')));
     t('.hint',m.unit==='edays'?'1 = elke dag, 2 = om de dag, 7 = elke week.':m.unit==='ehours'?'Bijvoorbeeld 8 = elke 8 uur.':'');
     t('.nm',title(m,i));t('.when',whenText(m));
     const tn=timesOf(m).length,dn=num(m.num);
@@ -204,14 +208,24 @@ $('list').addEventListener('input',e=>{
 });
 $('list').addEventListener('click',e=>{
   const m=meds.find(m=>m.id===e.target.closest('article')?.dataset.id);
+  const mv=e.target.closest('[data-move]');
+  if(mv){
+    const i=meds.indexOf(m),j=i+ +mv.dataset.move;if(j<0||j>=meds.length)return;
+    meds.splice(j,0,meds.splice(i,1)[0]);build();save();
+    // focus blijft bij het verplaatste medicijn, ook als het de rand bereikt
+    const b=d=>document.querySelector(`[data-id="${m.id}"] [data-move="${d}"]`),same=b(mv.dataset.move);
+    (same.disabled?b(-mv.dataset.move):same).focus();return;
+  }
+  if(sorting&&e.target.closest('summary')){e.preventDefault();return}
   if(e.target.closest('.addstep')){m.steps.push({...m.steps.at(-1)});build();save();$(m.id+'-s'+(m.steps.length-1)+'-days').focus();return}
   if(e.target.closest('.delstep')){m.steps.splice(+e.target.closest('.step').dataset.i,1);build();save();$(m.id+'-build').focus();return}
   if(!e.target.closest('.del'))return;
   const i=meds.findIndex(m=>m.id===e.target.closest('article').dataset.id);
   removed={i,m:meds.splice(i,1)[0]};build();save();$('undo').focus();
 });
-$('undo').addEventListener('click',()=>{if(!removed)return;const{i,m}=removed;m.open=true;meds.splice(i,0,m);removed=null;build();save();$(m.id+'-name').focus()});
-$('add').addEventListener('click',()=>{const m=fresh({open:true});meds.push(m);build();save();$(m.id+'-name').focus()});
+$('undo').addEventListener('click',()=>{if(!removed)return;const{i,m}=removed;sorting=false;m.open=true;meds.splice(i,0,m);removed=null;build();save();$(m.id+'-name').focus()});
+$('sort').addEventListener('click',()=>{sorting=!sorting;build()});
+$('add').addEventListener('click',()=>{sorting=false;const m=fresh({open:true});meds.push(m);build();save();$(m.id+'-name').focus()});
 $('goal').addEventListener('input',e=>{goal=e.target.value;draw();save()});
 $('list').addEventListener('toggle',e=>{const m=meds.find(m=>m.id===e.target.closest('article')?.dataset.id);if(m)m.open=e.target.open},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush(true);else{draw();refresh()}});

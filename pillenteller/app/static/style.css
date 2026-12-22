@@ -42,3 +42,5 @@ button{min-height:40px;font:inherit;font-weight:600;padding:0 14px;border:1.5px 
 #io input[type=file]{height:auto;padding:8px}.b{display:flex;flex-wrap:wrap;gap:8px}
 .btn{display:inline-flex;align-items:center;min-height:40px;font-weight:600;padding:0 14px;border:1.5px solid var(--ink);border-radius:7px;color:inherit;text-decoration:none}
 #status{font-size:13px;color:var(--mute)}#status.err{color:var(--ink);background:var(--pink);padding:8px 10px;border-radius:7px;font-size:15px;font-weight:600}
+.sorting article{display:grid;grid-template-columns:minmax(0,1fr) auto}.sorting .out,.sorting summary::before{display:none}.sorting summary{grid-template-columns:minmax(0,1fr);cursor:default}
+.move{display:flex;gap:6px;align-items:center;padding:6px 10px}.move button{width:44px;min-height:44px;padding:0;font-size:20px}button:disabled{opacity:.35;cursor:default}
