@@ -10,6 +10,7 @@ This repo is a [Home Assistant custom add-on repository](https://developers.home
 | [`financials/`](financials/) | Huishoudboekje — Rabobank betaal/spaar, Rabobank creditcard en ASN Bank CSV-import, gescheiden rekeningen met interne-overboekingsherkenning |
 | [`media-requests/`](media-requests/) | To-do list as request queue for Lidarr, Readarr, Radarr and Sonarr |
 | [`pillenteller/`](pillenteller/) | Pill supply calculator — days left, start dates, build-up schedules, intake moments, per HA user |
+| [`migraine-dagboek/`](migraine-dagboek/) | Migraine diary — food, sleep, stress, risk score, trigger analysis, Apple Health import, per HA user |
 | [`homelab-inventory/`](homelab-inventory/) | Living homelab inventory — hardware, network, apps, integrations. YAML-backed with topology graph. |
 
 ## Installing in Home Assistant

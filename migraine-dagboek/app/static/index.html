@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Migrainedagboek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="label">Voeding · slaap · stress · migraine</div>
+    <h1>Migrainedagboek</h1>
+    <p class="lede">Houd bij wat je eet, hoe je slaapt en hoeveel stress je hebt. Het dagboek legt dat naast je migraineaanvallen en laat zien welke factoren vaker voorafgaan aan een aanval.</p>
+    <p class="status" id="status">Dagboek laden…</p>
+  </header>
+
+  <section class="risk" aria-label="Migrainerisico">
+    <div class="log-head"><h2>Migrainerisico</h2><span class="status" id="risk-meta"></span></div>
+    <div class="risk-cols">
+      <div class="risk-day" id="risk-today"></div>
+      <div class="risk-day" id="risk-tomorrow"></div>
+    </div>
+    <p class="note">Een inschatting op basis van wat je de afgelopen dag hebt gelogd. Zolang er weinig aanvallen in je dagboek staan, rekent de score met algemeen bekende triggers. Hoe meer je logt, hoe meer hij op jouw eigen patroon leunt. Geen medische voorspelling.</p>
+  </section>
+
+  <section class="kpis" aria-label="Samenvatting">
+    <div class="kpi m"><span class="label">Laatste aanval</span><span class="v" id="k-last">–</span><span class="s" id="k-last-s">Nog geen aanval gelogd</span></div>
+    <div class="kpi m"><span class="label">Aanvallen, 30 dagen</span><span class="v num" id="k-30">–</span><span class="s" id="k-30-s">&nbsp;</span></div>
+    <div class="kpi"><span class="label">Slaap, gem. 7 nachten</span><span class="v num" id="k-sleep">–</span><span class="s" id="k-sleep-s">&nbsp;</span></div>
+    <div class="kpi"><span class="label">Stress, gem. 7 dagen</span><span class="v num" id="k-stress">–</span><span class="s">schaal 0–10</span></div>
+    <div class="kpi"><span class="label">Calorieën vandaag</span><span class="v num" id="k-kcal">–</span>
+      <div class="meter"><div id="k-kcal-bar"></div></div>
+      <span class="s"><span id="k-kcal-s">doel 2.000 kcal</span> · <button type="button" class="linkbtn" id="goalBtn">aanpassen</button></span>
+      <form id="goalForm" class="goal" hidden><input type="number" id="goalIn" min="800" max="6000" step="50" aria-label="Dagelijks caloriedoel"><button type="submit" class="ask">Opslaan</button></form>
+    </div>
+  </section>
+
+  <section class="strip-box" aria-label="Laatste 28 dagen">
+    <div class="log-head"><h2>Laatste 28 dagen</h2>
+      <div class="legend">
+        <span><i style="background:var(--migraine)"></i>Migraine (donkerder = hevigere hoofdpijn)</span>
+        <span><i style="background:var(--sleep)"></i>Slaapuren</span>
+        <span><i style="background:var(--stress)"></i>Stress</span>
+        <span><i style="background:var(--food);border-radius:50%"></i>Mogelijke trigger gegeten</span>
+      </div>
+    </div>
+    <div class="strip-scroll"><div class="strip" id="strip"></div></div>
+  </section>
+
+  <div class="cols">
+    <section class="panel" aria-label="Nieuwe notitie">
+      <h2>Toevoegen</h2>
+      <div class="seg" id="typeSeg" role="group" aria-label="Soort notitie"></div>
+      <form id="form" autocomplete="off">
+        <div class="row">
+          <label class="f"><span>Datum</span><input type="date" id="f-date" required></label>
+          <label class="f"><span>Tijd</span><input type="time" id="f-time"></label>
+        </div>
+        <div id="fields"></div>
+        <label class="f"><span>Notitie</span><textarea id="f-note" placeholder="Optioneel"></textarea></label>
+        <button class="btn" id="saveBtn" type="submit">Opslaan</button>
+        <div class="toast" id="toast" role="status"></div>
+      </form>
+    </section>
+
+    <section class="panel" aria-label="Logboek">
+      <div class="log-head"><h2>Logboek</h2><span class="status num" id="count"></span></div>
+      <div id="log"><p class="empty">Je logboek verschijnt hier zodra het geladen is.</p></div>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="Apple Gezondheid importeren">
+    <div class="log-head"><h2>Apple Gezondheid importeren</h2><span class="status" id="ah-last"></span></div>
+    <ol class="steps">
+      <li>Open op je iPhone de app <b>Gezondheid</b>, tik op je profielfoto en kies <b>Exporteer alle gezondheidsgegevens</b>.</li>
+      <li>Bewaar <code>export.zip</code> in Bestanden of iCloud Drive. Lukt het zip-bestand niet? Pak het dan eerst uit en kies <code>export.xml</code>, of importeer op je Mac.</li>
+      <li>Kies hieronder de periode en het bestand. Het bestand wordt alleen in je browser verwerkt; alleen de dagtotalen komen in je dagboek.</li>
+    </ol>
+    <p class="note">Wordt overgenomen: slaap (uren, bedtijd, wakker liggen, diepe slaap), HRV en rusthartslag als stressmaat, stappen en trainingsminuten, water en cafeïne, gegeten en verbrande calorieën, en menstruatie. Opnieuw importeren overschrijft alleen de geïmporteerde dagen; je eigen slaapnotities gaan altijd voor.</p>
+    <div class="ah-row">
+      <label class="f"><span>Periode</span><select id="ah-range">
+        <option value="30">Laatste 30 dagen</option><option value="90" selected>Laatste 90 dagen</option>
+        <option value="180">Laatste half jaar</option><option value="365">Laatste jaar</option></select></label>
+      <label class="f"><span>Exportbestand</span><input type="file" id="ah-file" accept=".zip,.xml,application/zip,text/xml"></label>
+    </div>
+    <div class="progress" id="ah-prog" hidden><div id="ah-bar"></div></div>
+    <p class="toast" id="ah-msg" role="status"></p>
+  </section>
+
+  <section class="panel" aria-label="Mogelijke triggers">
+    <div class="log-head"><h2>Mogelijke triggers</h2><span class="status" id="tr-meta"></span></div>
+    <p class="note">Per factor: hoe vaak volgde een migraine op een dag waarop die factor speelde (die dag vóór de aanval, of de dag ervoor), vergeleken met dagen zonder die factor. Slaap telt de nacht vóór de dag. Dit is een patroon in je eigen notities, geen diagnose; neem het mee naar je huisarts of neuroloog.</p>
+    <div id="triggers"></div>
+  </section>
+
+  <section class="panel" aria-label="Back-up en overzetten">
+    <h2>Back-up en overzetten</h2>
+    <p class="note">Download je hele dagboek als bestand, of zet notities uit zo'n bestand in dit dagboek. Je ziet eerst wat er gaat veranderen.</p>
+    <div class="ah-row">
+      <a class="more" href="api/export" download>Dagboek downloaden</a>
+      <label class="f"><span>Dagboekbestand terugzetten</span><input type="file" id="im-file" accept=".json,application/json"></label>
+    </div>
+    <p class="toast" id="im-msg" role="status"></p>
+    <button class="btn" type="button" id="im-go" hidden>Zet in mijn dagboek</button>
+  </section>
+
+  <section class="howto" aria-label="Aanvullen via Claude">
+    <h2 style="color:var(--ink)">Aanvullen via Claude</h2>
+    <p>Je kunt ook in een gesprek met Claude vertellen wat er gebeurd is, bijvoorbeeld <code>log: lunch broodje oude kaas en een cola</code>, <code>vannacht 5,5 uur geslapen, onrustig</code> of <code>sinds 14:00 migraine, hoofdpijn 7/10, vlekken gezien, om 14:30 sumatriptan genomen</code>. Claude zet het in dit dagboek en het verschijnt hier vanzelf.</p>
+    <p id="claude-state"></p>
+  </section>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
